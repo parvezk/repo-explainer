@@ -53,7 +53,9 @@ export default function Diagram({ architecture }: { architecture: Explainer["arc
           zoomOnScroll={false}
           onNodeClick={(_, node) => setSelected(node.id === selected ? null : node.id)}
           onPaneClick={() => setSelected(null)}
-          nodes={nodes.map((n) => ({
+          nodes={nodes.map((n) => {
+            const dim = selected !== null && !near.has(n.id);
+            return {
             id: n.id,
             position: position(n.id),
             data: { label: n.label },
@@ -67,13 +69,14 @@ export default function Diagram({ architecture }: { architecture: Explainer["arc
               placeItems: "center",
               fontSize: 14,
               fontWeight: 600,
-              color: "#17203a",
-              background: color(n.kind),
+              // A dimmed part fades its fill but keeps its label readable.
+              color: dim ? "#a9b4d0" : "#17203a",
+              background: dim ? color(n.kind) + "2e" : color(n.kind),
               border: "none",
               borderRadius: 6,
-              opacity: selected && !near.has(n.id) ? 0.2 : 1,
             },
-          }))}
+            };
+          })}
           edges={edges.map((e, i) => {
             const lit = selected !== null && touches(e);
             const stroke = lit ? "#ffc857" : "#8290b8";
@@ -81,11 +84,12 @@ export default function Diagram({ architecture }: { architecture: Explainer["arc
               id: String(i),
               source: e.from,
               target: e.to,
-              label: e.label,
+              label: lit ? e.label : undefined, // labels show only while a part is traced
+              zIndex: lit ? 1 : 0,
               markerEnd: { type: MarkerType.ArrowClosed, color: stroke },
               markerStart: e.both ? { type: MarkerType.ArrowClosed, color: stroke, orient: "auto-start-reverse" } : undefined,
               style: { stroke, strokeWidth: lit ? 2.5 : 1.5, opacity: selected && !lit ? 0.15 : 1 },
-              labelStyle: { fill: "#edf0f8", fontSize: 12, opacity: selected && !lit ? 0.15 : 1 },
+              labelStyle: { fill: "#edf0f8", fontSize: 12 },
               labelBgStyle: { fill: "#1f2a49" },
             };
           })}
@@ -101,7 +105,7 @@ export default function Diagram({ architecture }: { architecture: Explainer["arc
             {kind}
           </li>
         ))}
-        <li className="sm:ml-auto">Select a part to trace its connections</li>
+        <li className="sm:ml-auto">Select a part to see what its connections do</li>
       </ul>
     </>
   );
