@@ -64,12 +64,17 @@ Then use Write to save ${OUT}: a single JSON object matching this schema. If Wri
 ${JSON.stringify(z.toJSONSchema(Explainer))}
 
 - Base every claim on code you read. Put anything you could not confirm in caveats.
-- oneLiner and whoItsFor: one plain sentence each.
-- architecture: 5 to 12 nodes for the real moving parts, edges following the direction of calls or data, edge labels of 1 to 4 words.
+- It all goes on one uncluttered page, so keep every text short: plain words, one idea each.
+- oneLiner and whoItsFor: one sentence each, at most 20 words.
+- stack: at most 6 entries, role in at most 8 words.
+- architecture: 5 to 9 nodes for the real moving parts, labels of 1 to 3 words without paths.
+  At most 12 edges, following the direction of calls or data, labels of 1 to 3 words.
   kind is one lowercase word, such as ui, api, agent, service, store, external, config.
-- keyFlows: the most important things the code does, step by step. file is a path relative to the repo root.
-- folderMap: top-level folders only, one line each.
-- startHere: in reading order.`;
+- keyFlows: the most important things the code does, titles of at most 5 words, 3 to 5 steps each, at most 15 words per step.
+  file is a single path relative to the repo root.
+- folderMap: top-level folders only, never nested paths, at most 8, purpose in at most 10 words.
+- startHere: in reading order, why in at most 12 words.
+- caveats: at most 4, at most 20 words each.`;
 
 progress("exploring");
 for await (const message of query({

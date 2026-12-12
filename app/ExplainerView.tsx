@@ -7,7 +7,7 @@ import type { Result } from "./Explorer";
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-4 text-2xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="mb-8 text-2xl font-semibold tracking-tight">{title}</h2>
       {children}
     </section>
   );
@@ -35,7 +35,7 @@ export default function ExplainerView({ repo, sha, explainer: x }: Result) {
   }
 
   return (
-    <article className="space-y-16 pt-14 pb-20">
+    <article className="space-y-24 pt-20 pb-28">
       <header>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{x.name}</h1>
@@ -65,9 +65,9 @@ export default function ExplainerView({ repo, sha, explainer: x }: Result) {
             </button>
           ))}
         </div>
-        <ol role="tabpanel" className="mt-6 ml-4 border-l-2 border-route">
+        <ol role="tabpanel" className="mt-10 ml-4 border-l-2 border-route">
           {x.keyFlows[flow]?.steps.map((step, i) => (
-            <li key={i} className="relative pb-6 pl-9 last:pb-0">
+            <li key={i} className="relative pb-8 pl-10 last:pb-0">
               <span className="absolute top-0 -left-[0.95rem] grid size-7 place-items-center rounded-full bg-route text-sm font-semibold text-ground">
                 {i + 1}
               </span>
@@ -78,9 +78,9 @@ export default function ExplainerView({ repo, sha, explainer: x }: Result) {
         </ol>
       </Section>
 
-      <div className="grid gap-x-12 gap-y-16 lg:grid-cols-2">
+      <div className="grid gap-x-20 gap-y-24 lg:grid-cols-2">
         <Section title="Start here">
-          <ol className="space-y-5">
+          <ol className="space-y-7">
             {x.startHere.map((s, i) => (
               <li key={s.file} className="flex gap-4">
                 <span className="w-4 text-xl font-semibold text-soft">{i + 1}</span>
@@ -96,7 +96,7 @@ export default function ExplainerView({ repo, sha, explainer: x }: Result) {
         <Section title="Folders">
           <dl className="divide-y divide-rule border-y border-rule">
             {x.folderMap.map((f) => (
-              <div key={f.path} className="py-3">
+              <div key={f.path} className="py-4">
                 <dt><File path={f.path} /></dt>
                 <dd className="mt-1 leading-relaxed text-soft">{f.purpose}</dd>
               </div>
@@ -105,7 +105,7 @@ export default function ExplainerView({ repo, sha, explainer: x }: Result) {
         </Section>
 
         <Section title="Built with">
-          <ul className="space-y-3">
+          <ul className="space-y-4">
             {x.stack.map((s) => (
               <li key={s.name} className="leading-relaxed">
                 <strong className="font-semibold">{s.name}</strong> <span className="text-soft">{s.role}</span>
@@ -116,7 +116,7 @@ export default function ExplainerView({ repo, sha, explainer: x }: Result) {
 
         {x.caveats.length > 0 && (
           <Section title="Not sure about">
-            <ul className="list-disc space-y-3 rounded-lg bg-sheet py-5 pr-5 pl-9 leading-relaxed">
+            <ul className="list-disc space-y-4 rounded-lg bg-sheet py-7 pr-8 pl-11 leading-relaxed">
               {x.caveats.map((c) => <li key={c}>{c}</li>)}
             </ul>
           </Section>
