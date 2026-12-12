@@ -55,7 +55,7 @@ export default function Explorer({ initial }: { initial: Result | null }) {
   const current = Object.keys(STAGES).indexOf(stage ?? "");
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+    <main className="mx-auto max-w-5xl px-6 py-10 sm:px-10">
       <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row">
         <label htmlFor="repo" className="sr-only">GitHub repository URL</label>
         <input

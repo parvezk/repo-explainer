@@ -20,10 +20,22 @@ function layout({ nodes, edges }: Explainer["architecture"]) {
   return (id: string) => ({ x: graph.node(id).x - WIDTH / 2, y: graph.node(id).y - HEIGHT / 2 });
 }
 
+// Draws A→B and B→A as one double-headed line, so they don't overlap.
+function mergePairs(edges: Explainer["architecture"]["edges"]) {
+  const merged: ((typeof edges)[number] & { both?: boolean })[] = [];
+  for (const e of edges) {
+    const back = merged.find((m) => m.from === e.to && m.to === e.from);
+    if (back) Object.assign(back, { label: `${back.label} / ${e.label}`, both: true });
+    else merged.push({ ...e });
+  }
+  return merged;
+}
+
 export default function Diagram({ architecture }: { architecture: Explainer["architecture"] }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const { nodes, edges } = architecture;
-  const position = layout(architecture);
+  const { nodes } = architecture;
+  const edges = mergePairs(architecture.edges);
+  const position = layout({ nodes, edges });
   const kinds = [...new Set(nodes.map((n) => n.kind))];
   const color = (kind: string) => COLORS[kinds.indexOf(kind) % COLORS.length];
   const touches = (e: (typeof edges)[number]) => e.from === selected || e.to === selected;
@@ -71,6 +83,7 @@ export default function Diagram({ architecture }: { architecture: Explainer["arc
               target: e.to,
               label: e.label,
               markerEnd: { type: MarkerType.ArrowClosed, color: stroke },
+              markerStart: e.both ? { type: MarkerType.ArrowClosed, color: stroke, orient: "auto-start-reverse" } : undefined,
               style: { stroke, strokeWidth: lit ? 2.5 : 1.5, opacity: selected && !lit ? 0.15 : 1 },
               labelStyle: { fill: "#edf0f8", fontSize: 12, opacity: selected && !lit ? 0.15 : 1 },
               labelBgStyle: { fill: "#1f2a49" },
