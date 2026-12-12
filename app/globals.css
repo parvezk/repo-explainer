@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ground: #17203a;
+  --color-sheet: #1f2a49;
+  --color-rule: #3a486f;
+  --color-ink: #edf0f8;
+  --color-soft: #a9b4d0;
+  --color-route: #ffc857;
+  --font-sans: var(--font-figtree);
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-route);
+  outline-offset: 2px;
+}
+
+.react-flow__controls-button {
+  background: var(--color-ground) !important;
+  border-color: var(--color-rule) !important;
+  color: var(--color-ink) !important;
+}

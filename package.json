@@ -1,0 +1,33 @@
+{
+  "name": "repo-explainer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.346",
+    "@dagrejs/dagre": "^3.1.5",
+    "@vercel/blob": "^2.9.0",
+    "@vercel/sandbox": "^5.3.1",
+    "@xyflow/react": "^13.1.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=24 || ^22.19"
+  }
+}

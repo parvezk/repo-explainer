@@ -1,0 +1,267 @@
+{
+  "name": "Impeccable",
+  "oneLiner": "Design skills, a slop detector, and live browser iteration that make AI coding agents ship better interfaces.",
+  "whoItsFor": "Designers, PMs and engineers who build UIs with AI coding agents (Claude Code, Codex, Copilot, Gemini CLI, Cursor and others) and want precise design vocabulary plus deterministic anti-pattern checks. Contributors should know Rust for the engine and Node/Bun for the CLI shim, build scripts and tests.",
+  "stack": [
+    {
+      "name": "Rust (Cargo workspace, crates/*)",
+      "role": "The 'impeccable' engine binary: detector, browser capture, live mode, hooks, context, MCP and more"
+    },
+    {
+      "name": "Node.js (ESM)",
+      "role": "The npx entry point (cli/bin/cli.js), release scripts and the test runner"
+    },
+    {
+      "name": "Bun",
+      "role": "Builds the skill (scripts/build.js) into each harness's distribution folder"
+    },
+    {
+      "name": "Markdown skill files",
+      "role": "The canonical skill (skill/SKILL.src.md plus 44 reference docs) that agents load"
+    },
+    {
+      "name": "Injected browser JS (browser-bundle/)",
+      "role": "Probe, snapshot, scan and overlay scripts that run inside a rendered page"
+    },
+    {
+      "name": "WebAssembly (crates/wasm)",
+      "role": "A wasm build of the detector, which leaves out image sampling"
+    },
+    {
+      "name": "Chrome extension (extension/)",
+      "role": "Overlays detector findings on any live web page"
+    },
+    { "name": "VS Code extension (vscode/)", "role": "Installs the skill for GitHub Copilot Chat" },
+    {
+      "name": "Platform npm packages (@impeccable/cli-*)",
+      "role": "Ship prebuilt engine binaries per OS and architecture as optional dependencies"
+    },
+    {
+      "name": "Playwright / Puppeteer",
+      "role": "Dev dependencies, likely used for browser end-to-end tests"
+    },
+    {
+      "name": "Vercel AI SDK + Anthropic SDKs",
+      "role": "Dev dependencies, likely used to drive real LLM agents in skill-behavior and live end-to-end tests"
+    },
+    { "name": "Biome", "role": "Lints and formats the JS" }
+  ],
+  "architecture": {
+    "nodes": [
+      { "id": "user", "label": "Developer", "kind": "ui" },
+      { "id": "agent", "label": "AI Coding Agent (Claude Code, Codex, Copilot…)", "kind": "agent" },
+      { "id": "skill", "label": "Impeccable Skill (skill/)", "kind": "agent" },
+      {
+        "id": "dists",
+        "label": "Harness Distributions (.claude/, .cursor/, plugin/…)",
+        "kind": "data"
+      },
+      { "id": "npxcli", "label": "npx CLI Shim (cli/bin/cli.js)", "kind": "api" },
+      { "id": "engine", "label": "Rust Engine Binary (crates/cli)", "kind": "api" },
+      { "id": "detect", "label": "Detector Rules (crates/detect, html)", "kind": "api" },
+      {
+        "id": "browser",
+        "label": "Browser Capture (crates/browser + browser-bundle/)",
+        "kind": "api"
+      },
+      { "id": "live", "label": "Live Mode (crates/live)", "kind": "api" },
+      { "id": "hook", "label": "Design Hook (crates/hook)", "kind": "api" },
+      {
+        "id": "context",
+        "label": "Project Context (PRODUCT.md, DESIGN.md, .impeccable/)",
+        "kind": "data"
+      },
+      { "id": "devserver", "label": "Your Dev Server / Web Page", "kind": "external" },
+      { "id": "extension", "label": "Chrome Extension (extension/)", "kind": "ui" },
+      { "id": "ci", "label": "CI / GitHub Code Scanning", "kind": "external" },
+      { "id": "catalog", "label": "impeccable.style Catalog & Telemetry", "kind": "external" }
+    ],
+    "edges": [
+      { "from": "skill", "to": "dists", "label": "scripts/build.js generates" },
+      { "from": "user", "to": "npxcli", "label": "npx impeccable install / detect" },
+      { "from": "npxcli", "to": "engine", "label": "launches platform binary" },
+      { "from": "engine", "to": "dists", "label": "installs skill + hook into project" },
+      { "from": "user", "to": "agent", "label": "/impeccable <command> <target>" },
+      { "from": "agent", "to": "skill", "label": "loads playbook" },
+      { "from": "skill", "to": "context", "label": "reads / writes" },
+      { "from": "skill", "to": "engine", "label": "runs via launcher script" },
+      { "from": "skill", "to": "catalog", "label": "fetches visual directions" },
+      { "from": "agent", "to": "hook", "label": "file edit triggers scan" },
+      { "from": "hook", "to": "detect", "label": "scans edited UI files" },
+      { "from": "engine", "to": "detect", "label": "detect command" },
+      { "from": "detect", "to": "browser", "label": "URL targets need rendering" },
+      { "from": "browser", "to": "devserver", "label": "injects probe/overlay JS" },
+      { "from": "live", "to": "devserver", "label": "hot-swaps variants" },
+      { "from": "live", "to": "agent", "label": "hands accepted edits back" },
+      { "from": "extension", "to": "devserver", "label": "overlays findings" },
+      { "from": "engine", "to": "ci", "label": "JSON / SARIF / annotations" }
+    ]
+  },
+  "keyFlows": [
+    {
+      "title": "Install Impeccable into a project",
+      "steps": [
+        {
+          "file": "package.json",
+          "what": "The 'impeccable' bin points to cli/bin/cli.js. Platform engine packages are optional dependencies."
+        },
+        {
+          "file": "cli/bin/",
+          "what": "The Node shim finds the prebuilt engine binary for the current OS and architecture and runs it."
+        },
+        {
+          "file": "cli/platform-packages/",
+          "what": "Per-platform npm packages that carry the compiled Rust engine."
+        },
+        {
+          "file": "crates/cli/",
+          "what": "The engine's install command detects coding tools, asks project or global scope, and offers the design hook."
+        },
+        {
+          "file": "crates/skills/",
+          "what": "Probably writes the skill files into each tool's folder (e.g. .claude/skills/impeccable)."
+        },
+        {
+          "file": "crates/hook/",
+          "what": "Writes the tool-specific hook config so edits get scanned automatically."
+        }
+      ]
+    },
+    {
+      "title": "Scan for design slop (npx impeccable detect)",
+      "steps": [
+        {
+          "file": "cli/bin/",
+          "what": "Forwards 'detect <path|url>' and its flags to the engine binary."
+        },
+        {
+          "file": "crates/cli/",
+          "what": "Parses targets and output modes (--json, --github, --sarif, --list-rules)."
+        },
+        {
+          "file": "crates/detect/",
+          "what": "Runs the 63 deterministic anti-pattern rules. No LLM is involved."
+        },
+        {
+          "file": "crates/html/",
+          "what": "Parses HTML and CSS sources. Optionally samples background-image pixels to check contrast."
+        },
+        {
+          "file": "crates/browser/",
+          "what": "For URL targets, drives installed Chrome or Edge to render the page."
+        },
+        {
+          "file": "browser-bundle/50-scan.js",
+          "what": "Scan logic injected into the page. It collects rendered facts such as contrast and text size."
+        }
+      ]
+    },
+    {
+      "title": "Run a design command inside an agent",
+      "steps": [
+        {
+          "file": "skill/SKILL.src.md",
+          "what": "The canonical skill source. The agent loads the built copy when you type /impeccable <command>."
+        },
+        {
+          "file": "skill/reference/",
+          "what": "One playbook per command (critique, audit, bolder, polish…) loaded for the requested move."
+        },
+        {
+          "file": "PRODUCT.md",
+          "what": "Product context written by 'init' and read by every later command. DESIGN.md holds the visual system."
+        },
+        {
+          "file": "skill/scripts/",
+          "what": "The launcher ('impeccable') runs the engine binary and downloads it into ~/.impeccable/bin if missing."
+        },
+        {
+          "file": "crates/hook/",
+          "what": "After the agent edits UI files, the hook runs the detector and returns findings before the work is called done."
+        }
+      ]
+    }
+  ],
+  "folderMap": [
+    {
+      "path": "skill/",
+      "purpose": "Canonical source of the Impeccable skill: SKILL.src.md, command reference docs, agent roles, helper scripts, Hermes plugin"
+    },
+    {
+      "path": "crates/",
+      "purpose": "Rust workspace for the engine. Includes cli, detect, html, browser, live, hook, context, comp, mcp, wasm, account and other crates"
+    },
+    {
+      "path": "browser-bundle/",
+      "purpose": "Numbered JS fragments concatenated into the script injected into pages (probe, snapshot, scan, overlay)"
+    },
+    { "path": "cli/", "purpose": "npm entry shim (bin/) and per-platform binary packages" },
+    { "path": "scripts/", "purpose": "Build, test-runner, release, signing and packaging scripts" },
+    {
+      "path": "extension/",
+      "purpose": "Chrome extension: popup, content scripts, background, offscreen doc, account, guided 'walks'"
+    },
+    { "path": "vscode/", "purpose": "VS Code (Copilot) extension packaging metadata" },
+    {
+      "path": "ui/component-review/",
+      "purpose": "A component-review UI built by scripts/build-component-review.mjs"
+    },
+    {
+      "path": "tests/",
+      "purpose": "Node tests, oracle fixtures (~1.9k files), framework fixtures, live/e2e and skill-behavior harnesses"
+    },
+    {
+      "path": "docs/",
+      "purpose": "Internal design docs: engine, CLI contract, harnesses, signing, security review, porting guide"
+    },
+    {
+      "path": ".claude/, .cursor/, .agents/, .github/, .gemini/, …",
+      "purpose": "Generated per-harness skill distributions committed at the repo root. Do not edit by hand"
+    },
+    {
+      "path": "plugin/, cursor-plugin/, .claude-plugin/, .cursor-plugin/",
+      "purpose": "Generated plugin/marketplace packaging for Claude Code, Grok and Cursor"
+    },
+    {
+      "path": "workspace/custom-skills/",
+      "purpose": "Generated distribution for Muse (user-scope only)"
+    },
+    {
+      "path": ".impeccable/",
+      "purpose": "Impeccable's own project config, design tokens and surfaces, from dogfooding on this repo"
+    },
+    { "path": "demos/landing-demo/", "purpose": "Small demo landing page" }
+  ],
+  "startHere": [
+    {
+      "file": "README.md",
+      "why": "Describes the full product: commands, live mode, the three ways to run the detector, and install paths."
+    },
+    {
+      "file": "docs/DEVELOP.md",
+      "why": "The contributor guide referenced from the README. Read it before changing anything."
+    },
+    {
+      "file": "skill/SKILL.src.md",
+      "why": "Source of truth for what agents load. The many harness folders are built from it."
+    },
+    {
+      "file": "docs/ENGINE.md",
+      "why": "Explains the Rust engine, the binary the launcher and CLI run."
+    },
+    {
+      "file": "scripts/build.js",
+      "why": "Shows how skill/ is turned into each harness's distribution and why those folders shouldn't be hand-edited."
+    }
+  ],
+  "caveats": [
+    "PRODUCT.md says the provider folders (.claude/, .cursor/, etc.) and plugin/ are generated artifacts. Treat them as build output, even though they are committed.",
+    "PRODUCT.md mentions site/ and functions/ as source folders, but neither appears in this file tree. The public website source may live elsewhere or was omitted from this snapshot.",
+    "The split of install work between cli/bin/cli.js and the Rust engine (and which crate writes the skill files) is inferred from crate names and Cargo.toml comments, not from code.",
+    "The roles of crates/comp, comp-verbs, distill, foundation(s), account, mcp, agents, shot and bundle are guessed from their names and the docs filenames (COMP-FIDELITY, BUNDLE-SIGNING, etc.).",
+    "The idea that the Chrome extension uses the wasm detector build is a guess. Cargo.toml only says a wasm 'detect' build exists.",
+    "The AI SDK, Anthropic SDK, Playwright, Puppeteer and Svelte dev dependencies are assumed to serve end-to-end and skill-behavior tests. They are not runtime dependencies of the published package.",
+    "The README says the 'live' command works with Vite, Next, SvelteKit, Astro, Nuxt and plain HTML. How crates/live does each adapter wasn't inspected.",
+    "Version numbers differ by artifact: the npm package is 4.13.8, and the Rust engine and platform packages are 0.1.42."
+  ]
+}
